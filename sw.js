@@ -1,6 +1,6 @@
 /* SQL Lab v3.0 — 離線快取（與 Python Lab 分開） */
 const CACHE_NAME = 'sql-lab-v3-1';
-const ASSET_VER = '?v=3.1';
+const ASSET_VER = '?v=3.3';
 const STATIC_ASSETS = [
   './',
   './index.html',

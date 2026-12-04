@@ -1,6 +1,6 @@
 /* SQL Lab v3.0 — 設定（Apps Script 網址、登入網域、章節、吉祥物） */
 window.SQL_LAB_CONFIG = {
-  VERSION: '3.1.0',
+  VERSION: '3.3.0',
   GAS_URL: 'https://script.google.com/macros/s/AKfycbzko5AZFJUlparhPfnVYzO6r0uZkU9vP9z4uk1X0qnUnFB-LYzeUJIf7J0IryXVhpnnHQ/exec',
   GOOGLE_CLIENT_ID: '13333491283-9l610elv8e5vqglneb26nq9risf8i11a.apps.googleusercontent.com',
   ALLOWED_DOMAIN: 'frcss.edu.hk',

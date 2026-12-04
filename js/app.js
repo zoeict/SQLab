@@ -2129,9 +2129,17 @@ if (typeof window !== 'undefined') window.SQLCORE = SQLCORE;
   function shortTitle(q, full) {
     var raw = String(q.title || '').trim();
     var m = raw.match(/^【([^】]+)】\s*(.+)$/);
-    if (!m) return raw;
-    var dom = m[1].trim(), sub = m[2].trim();
-    if (!full && (REPETITIVE.indexOf(sub) !== -1 || /^篩選.*項目$/.test(sub) || /^指定.*清單$/.test(sub))) return dom;
+    if (full) return m ? (m[1].trim() + ' · ' + m[2].trim()) : raw;
+    var dom = m ? m[1].trim() : '';
+    var sub = m ? m[2].trim() : raw;
+    // 目錄精簡化：去除括號補充與冗長前綴
+    sub = sub.replace(/[（(][^）)]*[）)]/g, '')
+      .replace(/^(重組|填空|除錯|標量子查詢|相關子查詢|條件聚合|公開檢視|脫敏檢視|參照檢查|自連接|集合差集|集合交集|左連接|跨表|子表|父表)[:：]\s*/, '')
+      .trim();
+    if (sub.length > 9) sub = sub.slice(0, 9);
+    if (!dom) return sub;
+    if (dom.length > 6) dom = dom.slice(0, 6);
+    if (REPETITIVE.indexOf(sub) !== -1) return dom;
     return dom + ' · ' + sub;
   }
 
@@ -2236,12 +2244,47 @@ if (typeof window !== 'undefined') window.SQLCORE = SQLCORE;
     strip.querySelectorAll('.q-chip').forEach(function (b) { b.addEventListener('click', function () { selectQuestion(b.dataset.qid, { keepCatalog: true }); }); });
     scrollStripToActive();
   }
+  function syncStripRoll() {
+    var strip = $('qNumStrip');
+    var wrap = $('qStripWrap');
+    var btnL = $('stripLeftBtn');
+    var btnR = $('stripRightBtn');
+    if (!strip || !wrap || !btnL || !btnR) return;
+    var overflow = strip.scrollWidth > strip.clientWidth + 4;
+    // 額外及綜合頁（或任何題號超出寬度時）啟用左右捲動按鈕
+    var showRoll = overflow || state.view === 'dse' || state.view === 'challenge';
+    wrap.classList.toggle('is-scrollable', showRoll);
+    btnL.disabled = strip.scrollLeft <= 2;
+    btnR.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
+  }
+  function bindStripRollOnce() {
+    var strip = $('qNumStrip');
+    var btnL = $('stripLeftBtn');
+    var btnR = $('stripRightBtn');
+    if (!strip || strip.dataset.rollBound) return;
+    strip.dataset.rollBound = '1';
+    var step = function () { return Math.max(160, Math.round(strip.clientWidth * 0.72)); };
+    if (btnL) btnL.addEventListener('click', function () { strip.scrollBy({ left: -step(), behavior: 'smooth' }); });
+    if (btnR) btnR.addEventListener('click', function () { strip.scrollBy({ left: step(), behavior: 'smooth' }); });
+    strip.addEventListener('scroll', syncStripRoll, { passive: true });
+    strip.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        strip.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+    window.addEventListener('resize', syncStripRoll, { passive: true });
+  }
   function scrollStripToActive() {
+    bindStripRollOnce();
     var strip = $('qNumStrip');
     var a = strip.querySelector('.q-chip.active');
-    if (!a) return;
-    var target = a.offsetLeft - strip.clientWidth / 2 + a.offsetWidth / 2;
-    strip.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+    if (a) {
+      var target = a.offsetLeft - strip.clientWidth / 2 + a.offsetWidth / 2;
+      strip.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+    }
+    requestAnimationFrame(syncStripRoll);
+    setTimeout(syncStripRoll, 260);
   }
   function updateProgText() {
     var pool = getPool();

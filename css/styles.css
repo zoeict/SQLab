@@ -800,3 +800,16 @@ td.gsw i { display: block; width: 8px; height: 8px; border-radius: 2px; opacity:
 .learn-join, .join-studio > * { min-width: 0; }
 .js-flow { overflow-x: auto; }
 .fatal-bar { position: fixed; left: 50%; top: calc(var(--topbar-h) + 8px); transform: translateX(-50%); z-index: 200; max-width: min(680px, 92vw); padding: 8px 14px; border-radius: 8px; background: var(--err); color: #fff; font-size: 12.5px; font-weight: 600; box-shadow: var(--shadow-2); }
+
+
+/* v3.3: Horizontal roll controls for question-number strip (especially Extra & Challenge) */
+.qstrip-wrap { flex: 1; min-width: 0; display: flex; align-items: center; gap: 3px; }
+.qstrip-roll {
+  flex: none; width: 24px; height: 26px; border-radius: 5px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2);
+  cursor: pointer; transition: background .15s, color .15s, border-color .15s, opacity .15s;
+}
+.qstrip-roll:hover:not(:disabled) { border-color: var(--blue); color: var(--blue-ink); background: var(--surface); }
+.qstrip-roll:disabled { opacity: .32; cursor: default; }
+.qstrip-wrap:not(.is-scrollable) .qstrip-roll { display: none; }
