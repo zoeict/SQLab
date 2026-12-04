@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-HK" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SQL Lab · HKDSE ICT 數據庫練習</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#3BE1F8" />
+  <script>
+    (function () { try { var t = localStorage.getItem('sql_lab_v2_theme'); if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {} })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=3.1" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand-zone">
+      <button id="sidebarToggle" class="btn-icon tb-toggle" title="收合／展開題目目錄" aria-label="切換題目目錄">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+      </button>
+      <button id="brandHomeBtn" class="brand" aria-label="返回首頁">
+        <svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <ellipse cx="12" cy="5.5" rx="8" ry="3" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" fill="none" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <span class="brand-name">SQL<b>Lab</b></span>
+      </button>
+    </div>
+
+    <nav class="nav" aria-label="主導覽">
+      <button class="nav-link is-active" data-view="home">首頁</button>
+      <button class="nav-link" data-view="graded">計分練習</button>
+      <button class="nav-link" data-view="dse">額外操練</button>
+      <button class="nav-link" data-view="challenge">綜合挑戰</button>
+      <button class="nav-link" data-view="learn">執行次序與 JOIN</button>
+      <span class="nav-ink" id="navInk" aria-hidden="true"></span>
+    </nav>
+
+    <div class="top-actions">
+      <span id="syncPill" class="sync" title="雲端同步狀態"><i></i><span class="sync-text">本機</span></span>
+      <button id="themeToggleBtn" class="btn-icon" title="切換淺色／深色" aria-label="切換主題">
+        <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <div id="teacherMenuWrap" class="menu-wrap" hidden>
+        <button id="teacherMenuBtn" class="btn btn-ghost">老師工具</button>
+        <div id="teacherDropdown" class="menu" role="menu">
+          <button class="menu-item" id="tdShowAns"><span>顯示標準答案</span><span class="switch-mini" id="tdShowAnsState"></span></button>
+          <button class="menu-item" id="tdBatchModal"><span>批量批改學生 SQL</span></button>
+        </div>
+      </div>
+      <button id="accountBtn" class="btn btn-primary">學校帳戶登入</button>
+    </div>
+  </div>
+</header>
+
+<nav class="bottom-nav" aria-label="行動版導覽">
+  <button class="nav-link is-active" data-view="home">首頁</button>
+  <button class="nav-link" data-view="graded">計分</button>
+  <button class="nav-link" data-view="dse">額外</button>
+  <button class="nav-link" data-view="challenge">挑戰</button>
+  <button class="nav-link" data-view="learn">次序</button>
+</nav>
+
+<main id="app">
+
+<!-- ==================== 首頁 ==================== -->
+<section id="view-home" class="view is-active">
+  <div class="wrap">
+    <div id="homeTeacherBar" class="teacher-bar" hidden>
+      <span>老師檢視：</span>
+      <select id="teacherStudentSelect" class="select"></select>
+    </div>
+
+    <div class="home-grid">
+      <section class="card hero">
+        <div class="hero-main">
+          <img id="homeMascotImg" class="hero-mascot" src="assets/mascot/hero.gif" alt="" width="96" height="96" />
+          <div>
+            <p class="eyebrow" id="homeEyebrow">HKDSE ICT · 數據庫</p>
+            <h1 class="hero-title" id="homeGreeting">今日練邊課？</h1>
+            <p class="hero-sub">真 SQLite 即時執行，逐步睇清每個子句點樣改變資料。</p>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-jump="graded">開始計分練習</button>
+          <button class="btn btn-ghost" data-jump="dse">額外操練</button>
+          <button class="btn btn-ghost" data-jump="challenge">綜合挑戰</button>
+          <button class="btn btn-ghost" data-jump="learn">執行次序與 JOIN</button>
+        </div>
+      </section>
+
+      <section class="card progress">
+        <div class="ring-stage" id="ringStage">
+          <svg class="rings" viewBox="0 0 132 132" aria-hidden="true">
+            <circle class="ring-track" cx="66" cy="66" r="58"/>
+            <circle class="ring-arc r1" id="ringOuter" data-ring="graded" cx="66" cy="66" r="58"/>
+            <circle class="ring-track" cx="66" cy="66" r="46"/>
+            <circle class="ring-arc r2" id="ringMid" data-ring="dse" cx="66" cy="66" r="46"/>
+            <circle class="ring-track" cx="66" cy="66" r="34"/>
+            <circle class="ring-arc r3" id="ringInner" data-ring="challenge" cx="66" cy="66" r="34"/>
+          </svg>
+          <div class="ring-center">
+            <span class="ring-pct" id="ringPct">0%</span>
+            <span class="ring-tag" id="ringTag">總完成度</span>
+          </div>
+        </div>
+        <div class="prog-list">
+          <button class="prog-row" data-jump="graded" data-ring="graded">
+            <span class="prog-name"><i class="dot r1"></i>計分練習</span>
+            <span class="prog-val mono" id="legGraded">0 / 0</span>
+            <span class="bar"><span class="bar-fill r1" id="barGraded"></span></span>
+          </button>
+          <button class="prog-row" data-jump="dse" data-ring="dse">
+            <span class="prog-name"><i class="dot r2"></i>額外操練</span>
+            <span class="prog-val mono" id="legDse">0 / 0</span>
+            <span class="bar"><span class="bar-fill r2" id="barDse"></span></span>
+          </button>
+          <button class="prog-row" data-jump="challenge" data-ring="challenge">
+            <span class="prog-name"><i class="dot r3"></i>綜合挑戰</span>
+            <span class="prog-val mono" id="legChal">0 / 0</span>
+            <span class="bar"><span class="bar-fill r3" id="barChal"></span></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="card stats">
+        <div class="kpis">
+          <div class="kpi"><span class="kpi-l">SQL 綜合指數</span><span class="kpi-n is-blue mono" id="kpiIndex">0.0</span><span class="kpi-h" id="kpiIndexHint">計分 60% ＋ 額外及挑戰 40%</span></div>
+          <div class="kpi"><span class="kpi-l">提交準確度</span><span class="kpi-n mono" id="kpiAcc">--</span><span class="kpi-h" id="kpiAccHint">通過次數 ÷ 提交次數</span></div>
+          <div class="kpi"><span class="kpi-l">功課平均</span><span class="kpi-n mono" id="kpiHw">--</span><span class="kpi-h">老師輸入</span></div>
+          <div class="kpi"><span class="kpi-l">小測平均</span><span class="kpi-n mono" id="kpiQuiz">--</span><span class="kpi-h">老師輸入</span></div>
+        </div>
+        <div class="radars">
+          <div class="radar">
+            <div class="radar-head"><span>核心查詢</span><span class="tag mono" id="radarCoreAvg">0%</span></div>
+            <svg id="radarCore" viewBox="0 0 330 240"></svg>
+          </div>
+          <div class="radar">
+            <div class="radar-head"><span>進階課題</span><span class="tag mono" id="radarAdvAvg">0%</span></div>
+            <svg id="radarAdv" viewBox="0 0 330 240"></svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="card board">
+        <div class="card-head">
+          <span class="card-title">排行榜</span>
+          <div class="seg" role="tablist">
+            <button class="seg-btn is-active" data-lbmode="score">積分</button>
+            <button class="seg-btn" data-lbmode="solved">題數</button>
+          </div>
+        </div>
+        <div id="homeLeaderboardList" class="lb"></div>
+      </section>
+    </div>
+    <p class="stamp mono" id="homeUpdatedStamp"></p>
+  </div>
+</section>
+
+<!-- ==================== 練習工作台（計分／額外／挑戰共用） ==================== -->
+<section id="view-practice" class="view">
+  <div class="practice" id="practiceRoot">
+    <div id="sidebarBackdrop" class="backdrop"></div>
+    <aside id="catalog" class="catalog" aria-label="題目目錄">
+      <div class="catalog-head">
+        <div class="catalog-title"><span id="catalogTitle">題目目錄</span><span class="mono catalog-count" id="catalogCount"></span></div>
+        <div id="catalogFilters" class="catalog-filters"></div>
+        <input id="catalogSearch" class="input" type="search" placeholder="搜尋題目／情境／資料表" autocomplete="off" />
+      </div>
+      <div id="catalogList" class="catalog-list"></div>
+    </aside>
+
+    <div class="ws">
+      <div class="ws-bar">
+        <div class="ws-bar-l">
+          <button type="button" id="catalogDrawerBtn" class="btn btn-ghost btn-sm" title="題目目錄">目錄</button>
+          <div id="setSwitchWrap" class="seg">
+            <button type="button" class="seg-btn is-active" id="setBtnA">Set A</button>
+            <button type="button" class="seg-btn" id="setBtnB">Set B</button>
+          </div>
+          <span id="modeProgText" class="ws-prog mono"></span>
+        </div>
+        <div id="qNumStrip" class="qstrip" role="tablist" aria-label="題號"></div>
+        <div class="ws-bar-r">
+          <button type="button" id="openNotesBtn" class="btn btn-ghost btn-sm">速查筆記</button>
+          <button type="button" id="prevQBtn" class="btn-icon btn-sm" title="上一題" aria-label="上一題"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button type="button" id="nextQBtn" class="btn-icon btn-sm" title="下一題" aria-label="下一題"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+
+      <div class="ws-grid">
+        <div class="ws-col">
+          <section class="pane pane-prompt">
+            <div class="pane-head">
+              <span class="pane-title" id="qTitleDisplay">—</span>
+              <span class="chip chip-xp mono" id="wbPointsPill">+0 XP</span>
+            </div>
+            <div class="pane-body" id="wbPromptArea"></div>
+          </section>
+          <section class="pane pane-data">
+            <div class="pane-head">
+              <div class="tabs" id="wbDataTabs"></div>
+              <div class="seg seg-sm" id="inspectorModeTabs">
+                <button class="seg-btn is-active" data-imode="combined">資料</button>
+                <button class="seg-btn" data-imode="struct">結構</button>
+              </div>
+            </div>
+            <div class="pane-body" id="wbTablePreview"></div>
+          </section>
+        </div>
+        <div class="ws-col">
+          <section class="pane pane-editor">
+            <div class="pane-head">
+              <span class="pane-title" id="wbInputTitle">SQL 編輯區</span>
+              <span class="pane-meta" id="draftStatusPill"></span>
+            </div>
+            <div class="pane-body" id="wbInputContainer"></div>
+          </section>
+          <section class="pane pane-output">
+            <div class="pane-head">
+              <span class="pane-title">結果</span>
+              <span class="chip mono" id="wbOutPill">未執行</span>
+            </div>
+            <div class="pane-body" id="wbOutputBody"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 執行次序與 JOIN ==================== -->
+<section id="view-learn" class="view">
+  <div class="wrap">
+    <div class="learn-grid">
+      <section class="card learn-order">
+        <div class="card-head">
+          <span class="card-title">SQL 實際執行次序</span>
+          <button id="launchDemoDryRunBtn" class="btn btn-primary btn-sm">播放逐步拆解</button>
+        </div>
+        <div class="learn-order-body">
+          <ol class="order-list" id="orderList"></ol>
+          <pre class="code-block" id="learnDemoSql"></pre>
+        </div>
+      </section>
+
+      <section class="card learn-join">
+        <div class="card-head">
+          <span class="card-title">7 種 JOIN</span>
+          <div class="ctl">
+            <button type="button" id="joinPrevBtn" class="btn-icon btn-sm" aria-label="上一步"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button type="button" id="joinPlayBtn" class="btn btn-ghost btn-sm">播放</button>
+            <button type="button" id="joinNextBtn" class="btn-icon btn-sm" aria-label="下一步"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <div id="joinVennGrid" class="venn-grid"></div>
+        <div class="join-studio">
+          <div class="js-left">
+            <div class="js-venn" id="joinHeroVenn"></div>
+            <pre class="code-block js-sql" id="joinSqlPreview"></pre>
+            <div class="js-steps" id="joinStepPills"></div>
+            <p class="js-caption" id="joinStepCaption"></p>
+          </div>
+          <div class="js-right">
+            <div class="js-flow" id="joinVisualFlow"></div>
+            <div class="js-result" id="joinResultPreview"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card learn-norm">
+        <div class="card-head">
+          <span class="card-title">正規化：由一張大表到 3NF</span>
+          <div class="seg" id="normBtns">
+            <button class="seg-btn is-active" data-norm="raw">未正規化</button>
+            <button class="seg-btn" data-norm="1nf">1NF</button>
+            <button class="seg-btn" data-norm="split">拆表＋外鍵</button>
+            <button class="seg-btn" data-norm="23nf">2NF／3NF</button>
+          </div>
+        </div>
+        <div class="pane-body" id="normStageBody"></div>
+      </section>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ==================== 逐步拆解（Dry-run） ==================== -->
+<div id="dryRunModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="drTitle">
+  <div class="dr">
+    <div class="dr-head">
+      <span class="dr-title" id="drTitle">逐步拆解</span>
+      <div class="dr-timeline" id="drTimeline"></div>
+      <button id="closeDryRunBtn" class="btn-icon" aria-label="關閉"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="dr-body">
+      <div class="dr-code">
+        <div class="dr-code-label">你寫的次序</div>
+        <div class="dr-lines" id="drCodeLines"></div>
+        <div class="dr-caption" id="drStepCaption" aria-live="polite"></div>
+      </div>
+      <div class="dr-stage" id="drVisualStage"></div>
+    </div>
+    <div class="dr-foot">
+      <div class="dr-ctl">
+        <button id="drPrevBtn" class="btn-icon" aria-label="上一步"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button id="drPlayBtn" class="btn btn-primary btn-sm dr-play">播放</button>
+        <button id="drNextBtn" class="btn-icon" aria-label="下一步"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button id="drReplayBtn" class="btn btn-ghost btn-sm">由頭再播</button>
+      </div>
+      <div class="dr-speed seg seg-sm" id="drSpeed">
+        <button class="seg-btn" data-speed="0.6">慢</button>
+        <button class="seg-btn is-active" data-speed="1">正常</button>
+        <button class="seg-btn" data-speed="1.6">快</button>
+      </div>
+      <span class="dr-hint">← → 切換步驟　空白鍵 播放／暫停</span>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 速查筆記 ==================== -->
+<div id="notesDrawer" class="drawer">
+  <div class="drawer-panel">
+    <div class="card-head">
+      <span class="card-title">SQL 速查筆記</span>
+      <button id="closeNotesBtn" class="btn-icon" aria-label="關閉"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="drawer-body">
+      <div class="note">
+        <h4>執行次序</h4>
+        <p class="note-flow mono"><span class="k-from">FROM</span> → <span class="k-join">JOIN</span> → <span class="k-where">WHERE</span> → <span class="k-group">GROUP BY</span> → <span class="k-having">HAVING</span> → <span class="k-select">SELECT</span> → <span class="k-order">ORDER BY</span> → <span class="k-limit">LIMIT</span></p>
+        <p>SELECT 的別名（AS）可以用喺 ORDER BY，但唔可以用喺 WHERE（WHERE 比 SELECT 更早執行）。</p>
+      </div>
+      <div class="note">
+        <h4>第 1–2 課：篩選、去重、排序</h4>
+        <pre class="code-block">SELECT DISTINCT Col1, Col2
+FROM TableA
+WHERE Price BETWEEN 50 AND 200
+  AND Status IN ('Paid', 'Delivered')
+ORDER BY Price DESC;</pre>
+        <p><code>LIKE 'A%'</code> 以 A 開頭；<code>'_a%'</code> 第二個字是 a。判斷空值用 <code>IS NULL</code>，唔可以用 <code>= NULL</code>。</p>
+      </div>
+      <div class="note">
+        <h4>第 2 課：WHERE 與 HAVING</h4>
+        <pre class="code-block">SELECT Dept, COUNT(*) AS CNT, AVG(Salary) AS AVG_S
+FROM EMPLOYEES
+WHERE FullTime = 'Yes'     -- 分組前，逐列篩選
+GROUP BY Dept
+HAVING COUNT(*) >= 2;      -- 分組後，逐組篩選</pre>
+      </div>
+      <div class="note">
+        <h4>第 3 課：連接與子查詢</h4>
+        <pre class="code-block">-- 找出完全沒有記錄的一方（反連接）
+SELECT p.Name
+FROM Parent p
+LEFT JOIN Child c ON p.ID = c.ParentID
+WHERE c.ChildID IS NULL;
+
+-- 高於平均
+SELECT Name FROM T WHERE Score > (SELECT AVG(Score) FROM T);</pre>
+      </div>
+      <div class="note">
+        <h4>第 4–5 課：完整性與正規化</h4>
+        <p><b>實體完整性</b>：主鍵唯一、不可為 NULL。<b>參照完整性</b>：外鍵值必須存在於父表主鍵（或為 NULL）。<b>域完整性</b>：數值符合類型及合法範圍（CHECK、NOT NULL）。</p>
+        <p><b>1NF</b> 每格只有一個原子值 → <b>2NF</b> 消除對複合主鍵的部分相依 → <b>3NF</b> 消除非鍵欄位之間的遞移相依。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 登入 ==================== -->
+<div id="loginModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="dialog dialog-sm">
+    <div class="card-head">
+      <span class="card-title" id="loginTitle">學校帳戶</span>
+      <button id="closeLoginBtn" class="btn-icon" aria-label="關閉"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="dialog-body">
+      <div id="loggedInSummary" class="acct" hidden>
+        <div>
+          <div class="acct-name" id="loggedInName"></div>
+          <div class="acct-mail mono" id="loggedInEmail"></div>
+        </div>
+        <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm">登出</button>
+      </div>
+      <div id="googleLoginPanel">
+        <p class="muted">用 <b>@frcss.edu.hk</b> 帳戶登入，進度會同步到老師的 Google Sheet。未登入都可以練習，但不會記錄分數。</p>
+        <div id="googleBtnWrap" class="gsi"></div>
+        <p id="loginErrorMsg" class="form-error" hidden></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 老師批量批改 ==================== -->
+<div id="batchModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="batchTitle">
+  <div class="dialog">
+    <div class="card-head">
+      <span class="card-title" id="batchTitle">批量批改學生 SQL</span>
+      <button id="closeBatchBtn" class="btn-icon" aria-label="關閉"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="dialog-body">
+      <div class="row-gap">
+        <select id="batchQSel" class="select"></select>
+        <button id="batchSampleBtn" class="btn btn-ghost btn-sm">載入示例</button>
+        <button id="batchRunBtn" class="btn btn-primary btn-sm">批改</button>
+      </div>
+      <p class="muted">每行一位學生：<code>學號 姓名 | SQL 語句</code>。批改在伺服器執行，與學生提交完全相同。</p>
+      <textarea id="batchTextarea" class="input code-input" rows="6" placeholder="4A01 陳小明 | SELECT RestName, Rating FROM RESTAURANTS ORDER BY Rating DESC;"></textarea>
+      <div id="batchReport" class="batch-report"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 確認重設 ==================== -->
+<div id="resetConfirmModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+  <div class="dialog dialog-sm">
+    <div class="dialog-body">
+      <p class="dialog-title" id="resetTitle">重設編輯區？</p>
+      <p class="muted">會清走目前的 SQL。按「復原」仍然可以救返。</p>
+      <div class="row-gap end">
+        <button type="button" id="resetCancelBtn" class="btn btn-ghost btn-sm">取消</button>
+        <button type="button" id="resetOkBtn" class="btn btn-primary btn-sm">重設</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 登入時限提示 ==================== -->
+<div id="sessionWarnModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="sessTitle">
+  <div class="dialog dialog-sm">
+    <div class="dialog-body">
+      <p class="dialog-title" id="sessTitle">登入時限尚餘 <span id="sessionCountdownText" class="mono">05:00</span></p>
+      <p class="muted">登入 2 小時後會自動登出。草稿一直儲存在這部電腦，重新登入即可繼續。</p>
+      <div class="row-gap end">
+        <button type="button" id="sessionWarnCloseBtn" class="btn btn-primary btn-sm">知道了</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="oeiToast" class="toast" hidden role="status" aria-live="polite">
+  <img id="oeiToastImg" alt="" width="32" height="32" />
+  <span id="oeiToastMsg"></span>
+</div>
+
+<script src="vendor/sql-wasm.js?v=3.1" defer></script>
+<script src="js/config.js?v=3.1" defer></script>
+<script src="js/data-db.js?v=3.1" defer></script>
+<script src="js/data-questions.js?v=3.1" defer></script>
+<script src="js/app.js?v=3.1" defer></script>
+<script>
+// 上載檢查：缺少檔案時直接在頁面頂部提示
+window.addEventListener('load', function () {
+  var miss = [];
+  if (!window.SQL_LAB_CONFIG) miss.push('js/config.js');
+  if (!window.SQL_LAB_DB) miss.push('js/data-db.js');
+  if (!window.SQL_LAB_QUESTIONS) miss.push('js/data-questions.js');
+  if (!window.SQL_LAB_STATE) miss.push('js/app.js');
+  if (typeof window.initSqlJs !== 'function') miss.push('vendor/sql-wasm.js');
+  if (!miss.length) return;
+  var bar = document.createElement('div');
+  bar.className = 'fatal-bar';
+  bar.textContent = '網站檔案未上載齊：' + miss.join('、') + '。請把 zip 內全部檔案（連資料夾）上載到 GitHub。';
+  document.body.appendChild(bar);
+});
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>
